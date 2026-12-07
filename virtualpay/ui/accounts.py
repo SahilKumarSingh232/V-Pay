@@ -61,26 +61,26 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
     st.title("Account")
 
     if view == "menu":
-        st.caption("Choose an account option")
-        options = st.columns(3, gap="large")
-        options[0].button(
-            "Main account",
-            icon=":material/account_balance:",
-            width="stretch",
-            on_click=open_main_account,
-        )
-        options[1].button(
-            "Virtual accounts",
-            icon=":material/account_balance_wallet:",
-            width="stretch",
-            on_click=open_virtual_accounts,
-        )
-        options[2].button(
-            "Create virtual account",
-            icon=":material/add:",
-            width="stretch",
-            on_click=open_new_account,
-        )
+        allocated = sum(item["balance"] for item in accounts)
+        st.caption("A simple home for the money you’re organizing.")
+        stats = st.columns(3, gap="medium")
+        stats[0].metric("Virtual accounts", len(accounts), delta="Your active budgets")
+        stats[1].metric("Set aside", Indian_money(allocated))
+        stats[2].metric("Available to allocate", available_label(phone))
+        st.markdown('<div class="vp-section-head"><div><div class="vp-section-label">ACCOUNT CENTER</div><h3 style="margin:0">Where would you like to go?</h3></div></div>', unsafe_allow_html=True)
+        options = st.columns(3, gap="medium")
+        cards = [
+            ("01", "Main account", "Check your linked demo account and available balance."),
+            ("02", "Virtual accounts", "Open a budget, move money, or track a goal."),
+            ("03", "Create a new goal", "Make a fresh budget for something that matters."),
+        ]
+        for column, (number, title, description) in zip(options, cards):
+            with column:
+                st.markdown(f'<div class="vp-option-card"><div class="vp-option-icon">{number}</div><div class="vp-option-title">{title}</div><div class="vp-option-copy">{description}</div></div>', unsafe_allow_html=True)
+        options[0].button("Open main account", icon=":material/arrow_forward:", width="stretch", on_click=open_main_account)
+        options[1].button("Browse budgets", icon=":material/arrow_forward:", width="stretch", on_click=open_virtual_accounts)
+        options[2].button("Create virtual account", icon=":material/arrow_forward:", type="primary", width="stretch", on_click=open_new_account)
+        st.caption("Every virtual account is an in-app allocation. Your actual bank account stays unchanged until you make a demo payment.")
         return
 
     if view in {"main_pin", "create_pin"}:
@@ -205,6 +205,8 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
             st.subheader(f"{account['emoji']} {account['name']}")
             st.metric("Available balance", Indian_money(account["balance"]))
             st.caption(f"Budget: {Indian_money(account['budget'])} · {account['description']}")
+            ratio = min(1.0, account["balance"] / max(account["budget"], 1))
+            st.progress(ratio, text=f"{round(ratio * 100)}% of your budget")
 
             with st.container(horizontal=True, horizontal_alignment="left", wrap=True):
                 st.button("Add money", icon=":material/add:", on_click=set_account_action, args=("add",), key=f"add_action_{selected_id}")

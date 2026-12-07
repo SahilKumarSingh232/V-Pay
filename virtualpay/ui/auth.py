@@ -8,20 +8,39 @@ from ..state import authenticate
 def render_login() -> None:
     left, right = st.columns([1.2, 1], gap="large", vertical_alignment="center")
     with left:
-        st.markdown("### :material/account_balance_wallet: VirtualPay")
-        st.title("Your money, in its place.")
+        st.markdown("### :material/account_balance_wallet: VirtualPay · DEMO")
+        st.title("One balance.\nRoom for every goal.")
         st.write(
-            "Organize one bank balance into purpose-led virtual accounts. "
-            "Keep the flexibility of one account with the clarity of many."
+            "Give every rupee a purpose. Set aside money for the things that matter, "
+            "see what’s available, and keep it all connected to one balance."
         )
-        st.caption("One linked bank · Budgets that make sense · You stay in control")
+        st.markdown(
+            """
+            <div style="display:grid;gap:12px;margin:22px 0 18px">
+              <div style="padding:14px 16px;border:1px solid #dce7e0;border-radius:14px;background:#ffffffc9">
+                <strong>01</strong> &nbsp; Create budgets for your real life
+              </div>
+              <div style="padding:14px 16px;border:1px solid #dce7e0;border-radius:14px;background:#ffffffc9">
+                <strong>02</strong> &nbsp; See what’s allocated at a glance
+              </div>
+              <div style="padding:14px 16px;border:1px solid #dce7e0;border-radius:14px;background:#ffffffc9">
+                <strong>03</strong> &nbsp; Practice transfers in a safe demo
+              </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.caption("Virtual accounts are in-app budgets. VirtualPay does not connect to a bank or send real payments.")
 
     with right, st.container(border=True):
         stage = st.session_state.auth_stage
+        stage_number = {"phone": 1, "otp": 2, "register": 3, "pin": 3}.get(stage, 1)
+        st.markdown(f'<div class="vp-kicker">GET STARTED · STEP {stage_number} OF 3</div>', unsafe_allow_html=True)
+        st.progress(stage_number / 3)
         if stage == "phone":
-            st.subheader("Welcome to VirtualPay")
-            st.caption("Enter your phone number to get started.")
-            phone = st.text_input("Mobile number", placeholder="10-digit phone number")
+            st.subheader("Let’s get started")
+            st.caption("Use your phone number to find or create your demo profile.")
+            phone = st.text_input("Mobile number", placeholder="10-digit phone number", max_chars=10)
             submitted = st.button("Continue", type="primary", width="stretch")
             if submitted:
                 cleaned = phone.strip()

@@ -18,8 +18,7 @@ from ..formatting import Indian_money, pin_digest
 from ..state import set_flash
 
 def render_transfer(user: dict[str, Any], accounts: list[dict[str, Any]]) -> None:
-    st.title("Transfer money")
-    st.caption("Choose a recipient, amount, and account to pay from.")
+    st.markdown('<div class="vp-transfer-banner"><div class="vp-kicker" style="color:#c2e2ce">A LITTLE GOES A LONG WAY</div><h2>Send money, simply.</h2><p>Choose someone, pick an amount, and confirm with your demo PIN.</p></div>', unsafe_allow_html=True)
     st.info("Demo only: no bank or UPI payment is sent.", icon=":material/info:")
     phone = user["phone"]
     saved = list_recipients(phone)
@@ -92,6 +91,7 @@ def render_transfer(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
                 return f"{account['name']} · {Indian_money(account['balance'])} available"
 
             source_id = st.selectbox("Choose account", choices, format_func=label_source)
+            st.caption(f"This transfer will come from {label_source(source_id)}.")
             pin = st.text_input("Payment PIN", type="password")
             st.caption("Use your demo PIN. Never enter your real UPI PIN.")
             submitted = st.button("Done", type="primary", width="stretch")
