@@ -226,7 +226,7 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
                 st.divider()
                 st.markdown("**Add money from the main account**")
                 st.caption(f"Available to allocate: {available_label(phone)}")
-                with st.form(f"add_money_form_{selected_id}"):
+                with st.form(f"add_money_form_{selected_id}", clear_on_submit=True):
                     amount = st.number_input("Amount", min_value=1, value=None, step=500, key=f"add_amount_{selected_id}")
                     pin = st.text_input("Payment PIN", type="password", key=f"add_pin_{selected_id}")
                     submitted = st.form_submit_button("Done", type="primary", width="stretch")
