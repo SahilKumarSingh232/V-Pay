@@ -76,10 +76,15 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
         ]
         for column, (number, title, description) in zip(options, cards):
             with column:
-                st.markdown(f'<div class="vp-option-card"><div class="vp-option-icon">{number}</div><div class="vp-option-title">{title}</div><div class="vp-option-copy">{description}</div></div>', unsafe_allow_html=True)
-        options[0].button("Open main account", icon=":material/arrow_forward:", width="stretch", on_click=open_main_account)
-        options[1].button("Browse budgets", icon=":material/arrow_forward:", width="stretch", on_click=open_virtual_accounts)
-        options[2].button("Create virtual account", icon=":material/arrow_forward:", type="primary", width="stretch", on_click=open_new_account)
+                if number == "01":
+                    card_key, label, callback = "account-option-main", "Open main account", open_main_account
+                elif number == "02":
+                    card_key, label, callback = "account-option-virtual", "Browse budgets", open_virtual_accounts
+                else:
+                    card_key, label, callback = "account-option-create", "Create virtual account", open_new_account
+                with st.container(key=card_key):
+                    st.markdown(f'<div class="vp-option-card"><div class="vp-option-icon">{number}</div><div class="vp-option-title">{title}</div><div class="vp-option-copy">{description}</div></div>', unsafe_allow_html=True)
+                    st.button(label, key=f"{card_key}-action", on_click=callback, width="stretch")
         st.caption("Every virtual account is an in-app allocation. Your actual bank account stays unchanged until you make a demo payment.")
         return
 
