@@ -4,8 +4,8 @@ from typing import Any
 
 import streamlit as st
 
-from ..database import get_transactions, is_admin
-from ..formatting import Indian_money, make_qr
+from ..database import get_transactions
+from ..formatting import make_qr
 from ..state import open_qr_scanner, set_page
 
 
@@ -38,25 +38,19 @@ def render_overview(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
         f'<h1>Good to see you, {first_name}</h1><div style="color:#60736b">A little clarity goes a long way.</div></div></div>',
         unsafe_allow_html=True,
     )
-    hide_balance = st.toggle("Hide balances", key="hide_balances", help="Mask balance amounts on this screen")
-
-    total_allocated = sum(item["balance"] for item in accounts)
-    available_value = "Unlimited" if is_admin(user["phone"]) else Indian_money(user["bank_balance"] - total_allocated)
-    balance_value = "Unlimited" if is_admin(user["phone"]) else Indian_money(user["bank_balance"])
-    if hide_balance:
-        available_value = balance_value = "••••••"
-
     hero_col, qr_col = st.columns([1.25, 1], gap="large", vertical_alignment="center")
     with hero_col:
         st.markdown(
-            f'<section class="vp-hero"><div><div class="vp-hero-title">TOTAL BALANCE &nbsp;·&nbsp; {escape(user["bank"])} &nbsp;····&nbsp; {escape(user["last4"])}</div>'
-            f'<div class="vp-hero-value">{balance_value}</div><div class="vp-hero-note">Everything in one place, with room for every goal.</div></div>'
-            '<div class="vp-hero-foot"><span class="vp-live-dot"></span> Your demo account is ready</div></section>',
+            f'<section class="vp-hero"><div><div class="vp-hero-title">VIRTUALPAY OVERVIEW</div>'
+            f'<div class="vp-hero-value">Give every goal its own place.</div><div class="vp-hero-note">Organize your money around the things that matter to you.</div></div>'
+            f'<div class="vp-hero-foot"><span class="vp-live-dot"></span> {len(accounts)} active virtual account{"s" if len(accounts) != 1 else ""}</div></section>',
             unsafe_allow_html=True,
         )
         metrics = st.columns(2, gap="medium")
-        metrics[0].metric("Set aside for goals", "••••••" if hide_balance else Indian_money(total_allocated), delta=f"{len(accounts)} active goals")
-        metrics[1].metric("Available to allocate", available_value, delta="Ready when you are")
+        metrics[0].metric("Virtual accounts", len(accounts), delta="Your active budgets")
+        with metrics[1]:
+            st.markdown('<div class="vp-option-card" style="min-height:unset;padding:13px 16px"><div class="vp-option-title" style="font-size:.96rem">Check an account balance</div><div class="vp-option-copy">Balances are in your Accounts section.</div></div>', unsafe_allow_html=True)
+            st.button("View accounts", icon=":material/arrow_forward:", on_click=set_page, args=("My accounts",), width="stretch")
     with qr_col, st.container(border=True):
         st.markdown('<div class="vp-kicker">YOUR PAYMENT ID</div>', unsafe_allow_html=True)
         qr_data = base64.b64encode(make_qr("virtualpay://receive/" + user["virtual_id"])).decode("ascii")
@@ -79,21 +73,15 @@ def render_overview(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
         goal_cols = st.columns(2, gap="medium")
         for index, account in enumerate(accounts):
             tint, color, glow = palette[index % len(palette)]
-            amount = max(int(account["balance"]), 0)
-            budget = max(int(account["budget"]), 1)
-            ratio = min(1, amount / budget)
-            pct = round(ratio * 100)
             icon = escape(str(account["emoji"]))
             name = escape(str(account["name"]))
             desc = escape(str(account["description"]))
-            shown_amount = "••••••" if hide_balance else Indian_money(amount)
             with goal_cols[index % 2]:
                 st.markdown(
                     f'<div class="vp-goal-card" style="--goal-tint:{tint};--goal-color:{color};--goal-glow:{glow}">'
-                    f'<div class="vp-goal-top"><div class="vp-goal-icon">{icon}</div><div class="vp-goal-amount">{shown_amount}</div></div>'
+                    f'<div class="vp-goal-top"><div class="vp-goal-icon">{icon}</div><div class="vp-goal-meta">ACTIVE GOAL</div></div>'
                     f'<div class="vp-goal-name">{name}</div><div class="vp-goal-desc">{desc}</div>'
-                    f'<div class="vp-goal-progress"><span style="width:{pct}%"></span></div>'
-                    f'<div class="vp-goal-meta"><span>{pct}% funded</span><span>Goal {"hidden" if hide_balance else Indian_money(budget)}</span></div></div>',
+                    '</div>',
                     unsafe_allow_html=True,
                 )
         st.button("Open your accounts", icon=":material/arrow_forward:", on_click=set_page, args=("My accounts",))
@@ -117,7 +105,7 @@ def render_overview(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
             account_name = escape(str(item["Virtual account"]))
             date = escape(str(item["Date"]))
             raw_amount = str(item["Amount"])
-            amount = "••••••" if hide_balance else (escape(raw_amount) if raw_amount.startswith("−") else "+" + escape(raw_amount))
+            amount = escape(raw_amount) if raw_amount.startswith("−") else "+" + escape(raw_amount)
             st.markdown(
                 f'<div class="vp-activity-row"><div class="vp-activity-mark">↗</div>'
                 f'<div><div class="vp-activity-title">{title}</div><div class="vp-activity-detail">{detail} · {account_name} · {date}</div></div>'
