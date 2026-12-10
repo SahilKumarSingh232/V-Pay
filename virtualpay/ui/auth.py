@@ -40,8 +40,9 @@ def render_login() -> None:
         if stage == "phone":
             st.subheader("Let’s get started")
             st.caption("Use your phone number to find or create your demo profile.")
-            phone = st.text_input("Mobile number", placeholder="10-digit phone number", max_chars=10)
-            submitted = st.button("Continue", type="primary", width="stretch")
+            with st.form("phone_sign_in_form"):
+                phone = st.text_input("Mobile number", placeholder="10-digit phone number", max_chars=10)
+                submitted = st.form_submit_button("Continue", type="primary", width="stretch")
             if submitted:
                 cleaned = phone.strip()
                 if not cleaned.isdigit() or len(cleaned) != 10:
@@ -54,9 +55,10 @@ def render_login() -> None:
         elif stage == "otp":
             st.subheader("Verify your number")
             st.caption(f"Enter the one-time code for +91 {st.session_state.pending_phone}.")
-            st.info(f"Demo mode: use **{OTP_DEMO}**. No SMS is sent.")
-            otp = st.text_input("One-time code", placeholder="6-digit code")
-            submitted = st.button("Verify", type="primary", width="stretch")
+            with st.form("phone_otp_form"):
+                st.info(f"Demo mode: use **{OTP_DEMO}**. No SMS is sent.")
+                otp = st.text_input("One-time code", placeholder="6-digit code")
+                submitted = st.form_submit_button("Verify", type="primary", width="stretch")
             if submitted:
                 phone = st.session_state.pending_phone
                 if otp != OTP_DEMO:
@@ -74,12 +76,13 @@ def render_login() -> None:
         elif stage == "register":
             st.subheader("Make it yours")
             st.caption("Create a demo profile and link a sample bank account.")
-            name = st.text_input("Full name", placeholder="Your name")
-            bank = st.selectbox("Bank", BANKS)
-            last4 = st.text_input("Last 4 digits of account", placeholder="2841")
-            pin = st.text_input("Create demo payment PIN", type="password")
-            st.caption("Use a made-up PIN. Never enter your real bank or UPI PIN.")
-            submitted = st.button("Create my account", type="primary", width="stretch")
+            with st.form("create_profile_form"):
+                name = st.text_input("Full name", placeholder="Your name")
+                bank = st.selectbox("Bank", BANKS)
+                last4 = st.text_input("Last 4 digits of account", placeholder="2841")
+                pin = st.text_input("Create demo payment PIN", type="password")
+                st.caption("Use a made-up PIN. Never enter your real bank or UPI PIN.")
+                submitted = st.form_submit_button("Create my account", type="primary", width="stretch")
             if submitted:
                 if not name.strip():
                     st.error("Enter your name.")
@@ -95,8 +98,9 @@ def render_login() -> None:
         elif stage == "pin":
             st.subheader("Welcome back")
             st.caption("Enter your demo payment PIN to continue.")
-            pin = st.text_input("Demo payment PIN", type="password")
-            submitted = st.button("Sign in", type="primary", width="stretch")
+            with st.form("demo_pin_sign_in_form"):
+                pin = st.text_input("Demo payment PIN", type="password")
+                submitted = st.form_submit_button("Sign in", type="primary", width="stretch")
             if submitted:
                 user = get_user(st.session_state.pending_phone)
                 if user and pin_digest(pin) == user["pin_hash"]:

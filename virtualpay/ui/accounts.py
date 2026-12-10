@@ -91,8 +91,9 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
         else:
             st.subheader("Create virtual account")
             st.caption("Enter your payment PIN to continue to the account form.")
-        pin = st.text_input("Payment PIN", type="password")
-        submitted = st.button("Continue", type="primary", width="stretch")
+        with st.form(f"account_pin_form_{view}"):
+            pin = st.text_input("Payment PIN", type="password")
+            submitted = st.form_submit_button("Continue", type="primary", width="stretch")
         if submitted:
             if pin_digest(pin) != user["pin_hash"]:
                 st.toast("The payment PIN is incorrect. No account details were changed.", icon="⚠️")
@@ -108,11 +109,12 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
         st.button("Back", icon=":material/arrow_back:", on_click=back_to_account_menu)
         st.subheader("Create virtual account")
         st.caption(f"Money available for allocation: {available_label(phone)}")
-        name = st.text_input("Name of virtual account", placeholder="For example, Travel")
-        amount = st.number_input("Amount to allocate", min_value=0, step=500, value=0)
-        description = st.text_input("Purpose", placeholder="Optional")
-        emoji = st.selectbox("Icon", ["🎯", "🏠", "🎓", "💪", "🎁", "🐾", "🛍️", "✈️"])
-        submitted = st.button("Done", type="primary", width="stretch")
+        with st.form("create_virtual_account_form"):
+            name = st.text_input("Name of virtual account", placeholder="For example, Travel")
+            amount = st.number_input("Amount to allocate", min_value=0, step=500, value=0)
+            description = st.text_input("Purpose", placeholder="Optional")
+            emoji = st.selectbox("Icon", ["🎯", "🏠", "🎓", "💪", "🎁", "🐾", "🛍️", "✈️"])
+            submitted = st.form_submit_button("Done", type="primary", width="stretch")
         if submitted:
             fresh_free = available_to_allocate(phone)
             if not name.strip():
@@ -219,9 +221,10 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
                 st.divider()
                 st.markdown("**Add money from the main account**")
                 st.caption(f"Available to allocate: {available_label(phone)}")
-                amount = st.number_input("Amount", min_value=1, step=500, key=f"add_amount_{selected_id}")
-                pin = st.text_input("Payment PIN", type="password", key=f"add_pin_{selected_id}")
-                submitted = st.button("Done", type="primary", width="stretch", key=f"add_submit_{selected_id}")
+                with st.form(f"add_money_form_{selected_id}"):
+                    amount = st.number_input("Amount", min_value=1, step=500, key=f"add_amount_{selected_id}")
+                    pin = st.text_input("Payment PIN", type="password", key=f"add_pin_{selected_id}")
+                    submitted = st.form_submit_button("Done", type="primary", width="stretch")
                 if submitted:
                     current_free = available_to_allocate(phone)
                     if pin_digest(pin) != user["pin_hash"]:
@@ -251,9 +254,10 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
             elif action == "withdraw":
                 st.divider()
                 st.markdown("**Withdraw to the main account's available balance**")
-                amount = st.number_input("Amount", min_value=1, step=500, key=f"withdraw_amount_{selected_id}")
-                pin = st.text_input("Payment PIN", type="password", key=f"withdraw_pin_{selected_id}")
-                submitted = st.button("Done", type="primary", width="stretch", key=f"withdraw_submit_{selected_id}")
+                with st.form(f"withdraw_form_{selected_id}"):
+                    amount = st.number_input("Amount", min_value=1, step=500, key=f"withdraw_amount_{selected_id}")
+                    pin = st.text_input("Payment PIN", type="password", key=f"withdraw_pin_{selected_id}")
+                    submitted = st.form_submit_button("Done", type="primary", width="stretch")
                 if submitted:
                     if pin_digest(pin) != user["pin_hash"]:
                         st.toast("The payment PIN is incorrect. No money was moved.", icon="⚠️")
@@ -286,14 +290,15 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
                     st.info("Create another virtual account before moving an allocation.")
                 else:
                     st.markdown("**Move money to another virtual account**")
-                    target_id = st.selectbox(
-                        "Destination account",
-                        [item["account_id"] for item in destinations],
-                        format_func=lambda value: next(item["name"] for item in destinations if item["account_id"] == value),
-                    )
-                    amount = st.number_input("Amount", min_value=1, step=500, key=f"move_amount_{selected_id}")
-                    pin = st.text_input("Payment PIN", type="password", key=f"move_pin_{selected_id}")
-                    submitted = st.button("Done", type="primary", width="stretch", key=f"move_submit_{selected_id}")
+                    with st.form(f"move_allocation_form_{selected_id}"):
+                        target_id = st.selectbox(
+                            "Destination account",
+                            [item["account_id"] for item in destinations],
+                            format_func=lambda value: next(item["name"] for item in destinations if item["account_id"] == value),
+                        )
+                        amount = st.number_input("Amount", min_value=1, step=500, key=f"move_amount_{selected_id}")
+                        pin = st.text_input("Payment PIN", type="password", key=f"move_pin_{selected_id}")
+                        submitted = st.form_submit_button("Done", type="primary", width="stretch")
                     if submitted:
                         target = get_account(phone, target_id)
                         if pin_digest(pin) != user["pin_hash"]:
@@ -328,9 +333,10 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
 
             elif action == "manage":
                 st.divider()
-                new_name = st.text_input("Virtual account name", value=account["name"])
-                new_description = st.text_input("Purpose", value=account["description"])
-                rename_submitted = st.button("Save changes", key=f"rename_submit_{selected_id}")
+                with st.form(f"rename_account_form_{selected_id}"):
+                    new_name = st.text_input("Virtual account name", value=account["name"])
+                    new_description = st.text_input("Purpose", value=account["description"])
+                    rename_submitted = st.form_submit_button("Save changes")
                 if rename_submitted:
                     if not new_name.strip():
                         st.toast("Account name cannot be empty. Nothing was changed.", icon="⚠️")

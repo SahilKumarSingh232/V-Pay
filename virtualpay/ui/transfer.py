@@ -50,7 +50,7 @@ def render_transfer(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
             except ImportError:
                 st.warning("QR decoding is unavailable. Enter the recipient ID manually.")
 
-    with st.container(border=True):
+    with st.form("transfer_form", border=True):
         recipient_col, payment_col = st.columns([1, 1], gap="large")
         with recipient_col:
             st.subheader("Recipient")
@@ -94,7 +94,7 @@ def render_transfer(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
             st.caption(f"This transfer will come from {label_source(source_id)}.")
             pin = st.text_input("Payment PIN", type="password")
             st.caption("Use your demo PIN. Never enter your real UPI PIN.")
-            submitted = st.button("Done", type="primary", width="stretch")
+            submitted = st.form_submit_button("Done", type="primary", width="stretch")
 
     if submitted:
         recipient = recipient.strip()
