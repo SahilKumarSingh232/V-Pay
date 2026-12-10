@@ -57,6 +57,11 @@ def set_account_action(action: str) -> None:
 
 def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> None:
     phone = user["phone"]
+    if st.session_state.pop("clear_add_money_fields", False):
+        account_id_to_clear = st.session_state.get("selected_account_id")
+        if account_id_to_clear:
+            st.session_state.pop(f"add_amount_{account_id_to_clear}", None)
+            st.session_state.pop(f"add_pin_{account_id_to_clear}", None)
     view = st.session_state.get("account_page_view", "menu")
     st.title("Account")
 
@@ -222,12 +227,14 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
                 st.markdown("**Add money from the main account**")
                 st.caption(f"Available to allocate: {available_label(phone)}")
                 with st.form(f"add_money_form_{selected_id}"):
-                    amount = st.number_input("Amount", min_value=1, step=500, key=f"add_amount_{selected_id}")
+                    amount = st.number_input("Amount", min_value=1, value=None, step=500, key=f"add_amount_{selected_id}")
                     pin = st.text_input("Payment PIN", type="password", key=f"add_pin_{selected_id}")
                     submitted = st.form_submit_button("Done", type="primary", width="stretch")
                 if submitted:
                     current_free = available_to_allocate(phone)
-                    if pin_digest(pin) != user["pin_hash"]:
+                    if amount is None:
+                        st.toast("Enter an amount to add.", icon="⚠️")
+                    elif pin_digest(pin) != user["pin_hash"]:
                         st.toast("The payment PIN is incorrect. No money was moved.", icon="⚠️")
                     elif amount > current_free:
                         st.toast("There is not enough money available in the main account.", icon="⚠️")
@@ -249,6 +256,7 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
                             set_flash("Add money failed. No allocation was changed.", "error")
                         else:
                             set_flash(f"Added {Indian_money(amount)} to {account['name']} successfully.")
+                            st.session_state.clear_add_money_fields = True
                         st.rerun()
 
             elif action == "withdraw":
