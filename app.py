@@ -68,6 +68,14 @@ st.markdown(
     .vp-goal-progress { height:7px;background:#e8eee9;border-radius:99px;margin-top:16px;overflow:hidden; }
     .vp-goal-progress span { display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--goal-color,#1d7752),#75ba87);animation:vp-fill .8s ease both; }
     .vp-goal-meta { display:flex;justify-content:space-between;font-size:.72rem;color:#71837b;margin-top:7px; }
+    [class*="st-key-overview_goal_"] button { min-height:175px;height:175px;padding:20px 21px;border-radius:21px;text-align:left;align-items:flex-start;justify-content:flex-start;white-space:normal;background:linear-gradient(145deg,#fff,#f7faf7);box-shadow:0 10px 28px rgba(28,60,45,.05);transition:transform .2s ease,box-shadow .2s ease; }
+    [class*="st-key-overview_goal_"] button:hover { transform:translateY(-3px);box-shadow:0 16px 34px rgba(28,60,45,.10); }
+    [class*="st-key-overview_goal_"] button [data-testid="stMarkdownContainer"] { width:100%;text-align:left; }
+    [class*="st-key-overview_goal_"] button p { margin:0; }
+    [class*="st-key-overview_goal_"] button p:first-child { display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border-radius:14px;background:#e8f4ec;font-size:1.25rem;margin-bottom:12px; }
+    [class*="st-key-overview_goal_"] button p:nth-child(2) { color:#19342a;font-family:'Manrope',sans-serif;font-size:1.05rem;font-weight:800;margin-bottom:2px; }
+    [class*="st-key-overview_goal_"] button p:nth-child(3) { color:#698078;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+    [class*="st-key-overview_goal_"] button p:nth-child(4) { position:absolute;top:20px;right:20px;color:#71837b;font-size:.72rem;font-weight:700; }
     .vp-activity-row { display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid #edf1ed; }
     .vp-activity-row:last-child { border-bottom:0; }
     .vp-activity-mark { width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:#eef5ef;color:#246549;font-size:1.05rem; }

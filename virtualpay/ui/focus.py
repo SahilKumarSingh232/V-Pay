@@ -62,7 +62,7 @@ def _first_field_label(scope: str) -> str | None:
         return "Search transactions"
     if scope.startswith("accounts:"):
         _, view, _account_id, action = (scope.split(":", 3) + [""])[:4]
-        if view in {"main_pin", "create_pin"}:
+        if view in {"main_pin", "create_pin", "virtual_pin"}:
             return "Payment PIN"
         if view == "create_form":
             return "Name of virtual account"

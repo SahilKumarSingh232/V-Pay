@@ -12,7 +12,8 @@ from ..state import set_flash
 def select_account(account_id: str) -> None:
     st.session_state.selected_account_id = account_id
     st.session_state.account_action = "overview"
-    st.session_state.account_page_view = "virtual"
+    st.session_state.account_page_view = "virtual_pin"
+    st.session_state.pop("verified_virtual_account_id", None)
     st.session_state.nav_page = "My accounts"
 
 
@@ -43,11 +44,13 @@ def show_account_create_form() -> None:
 
 def back_to_virtual_accounts() -> None:
     st.session_state.pop("selected_account_id", None)
+    st.session_state.pop("verified_virtual_account_id", None)
     st.session_state.account_page_view = "virtual_list"
 
 
 def back_to_account_menu() -> None:
     st.session_state.pop("selected_account_id", None)
+    st.session_state.pop("verified_virtual_account_id", None)
     st.session_state.account_page_view = "menu"
 
 
@@ -88,14 +91,24 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
         st.caption("Every virtual account is an in-app allocation. Your actual bank account stays unchanged until you make a demo payment.")
         return
 
-    if view in {"main_pin", "create_pin"}:
-        st.button("Back", icon=":material/arrow_back:", on_click=back_to_account_menu)
+    if view in {"main_pin", "create_pin", "virtual_pin"}:
+        if view == "virtual_pin":
+            virtual_account = get_account(phone, st.session_state.get("selected_account_id"))
+            if virtual_account is None:
+                st.session_state.account_page_view = "virtual_list"
+                st.rerun()
+            st.button("Back", icon=":material/arrow_back:", on_click=back_to_virtual_accounts)
+        else:
+            st.button("Back", icon=":material/arrow_back:", on_click=back_to_account_menu)
         if view == "main_pin":
             st.subheader("Main account")
             st.caption("Enter your payment PIN to view the main account balance.")
-        else:
+        elif view == "create_pin":
             st.subheader("Create virtual account")
             st.caption("Enter your payment PIN to continue to the account form.")
+        else:
+            st.subheader(f"Open {virtual_account['name']}")
+            st.caption("Enter your payment PIN to view this virtual account.")
         with st.form(f"account_pin_form_{view}", clear_on_submit=True):
             pin = st.text_input("Payment PIN", type="password")
             submitted = st.form_submit_button("Continue", type="primary", width="stretch")
@@ -105,8 +118,13 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
             elif view == "main_pin":
                 show_main_account()
                 st.rerun()
-            else:
+            elif view == "create_pin":
                 show_account_create_form()
+                st.rerun()
+            else:
+                st.session_state.verified_virtual_account_id = st.session_state.selected_account_id
+                st.session_state.account_page_view = "virtual"
+                st.session_state.account_action = "overview"
                 st.rerun()
         return
 
@@ -157,6 +175,10 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
 
     if view not in {"main", "virtual_list", "virtual"}:
         st.session_state.account_page_view = "menu"
+        st.rerun()
+
+    if view == "virtual" and st.session_state.get("verified_virtual_account_id") != st.session_state.get("selected_account_id"):
+        st.session_state.account_page_view = "virtual_pin"
         st.rerun()
 
     if view == "main":

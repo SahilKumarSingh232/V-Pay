@@ -7,6 +7,7 @@ import streamlit as st
 from ..database import get_transactions
 from ..formatting import make_qr
 from ..state import open_qr_scanner, set_page
+from .accounts import select_account
 
 
 def render_sidebar(user: dict[str, Any]) -> None:
@@ -64,23 +65,19 @@ def render_overview(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
     st.markdown('<div class="vp-section-head"><div><div class="vp-section-label">YOUR MONEY WITH PURPOSE</div><h3 style="margin:0">Savings goals</h3></div></div>', unsafe_allow_html=True)
     st.caption("A snapshot of the budgets you’re building, all from one balance.")
     if accounts:
-        palette = [("#e8f4ec", "#2d8058", "#d9eddf"), ("#eff0fa", "#5b63a5", "#e3e4f5"),
-                   ("#fcf2df", "#a86e19", "#f7ead0"), ("#e8f3f4", "#317982", "#d8ecee")]
         goal_cols = st.columns(2, gap="medium")
         for index, account in enumerate(accounts):
-            tint, color, glow = palette[index % len(palette)]
             icon = escape(str(account["emoji"]))
             name = escape(str(account["name"]))
             desc = escape(str(account["description"]))
             with goal_cols[index % 2]:
-                st.markdown(
-                    f'<div class="vp-goal-card" style="--goal-tint:{tint};--goal-color:{color};--goal-glow:{glow}">'
-                    f'<div class="vp-goal-top"><div class="vp-goal-icon">{icon}</div><div class="vp-goal-meta">ACTIVE GOAL</div></div>'
-                    f'<div class="vp-goal-name">{name}</div><div class="vp-goal-desc">{desc}</div>'
-                    '</div>',
-                    unsafe_allow_html=True,
+                st.button(
+                    f"{icon}\n\n**{name}**\n\n{desc}\n\nACTIVE GOAL",
+                    key=f"overview_goal_{account['account_id']}",
+                    width="stretch",
+                    on_click=select_account,
+                    args=(account["account_id"],),
                 )
-        st.button("Open your accounts", icon=":material/arrow_forward:", on_click=set_page, args=("My accounts",))
     else:
         with st.container(border=True):
             st.markdown("#### Start with a goal of your own")
