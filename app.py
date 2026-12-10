@@ -15,6 +15,7 @@ from virtualpay.ui.auth import render_login
 from virtualpay.ui.history import render_activity
 from virtualpay.ui.home import render_overview, render_sidebar
 from virtualpay.ui.transfer import render_transfer
+from virtualpay.ui.focus import focus_first_field
 
 st.set_page_config(page_title="VirtualPay", page_icon=":material/account_balance_wallet:", layout="wide")
 
@@ -102,6 +103,7 @@ if "auth_stage" not in st.session_state:
 
 if st.session_state.auth_stage != "signed_in":
     render_login()
+    focus_first_field(f"auth:{st.session_state.auth_stage}")
 else:
     user = get_user(st.session_state.user_phone)
     if user is None:
@@ -117,9 +119,16 @@ else:
     render_flash()
     if page == "Overview":
         render_overview(user, accounts)
+        focus_first_field("overview")
     elif page == "My accounts":
         render_accounts(user, accounts)
+        account_view = st.session_state.get("account_page_view", "menu")
+        account_action = st.session_state.get("account_action", "overview")
+        account_id = st.session_state.get("selected_account_id", "")
+        focus_first_field(f"accounts:{account_view}:{account_id}:{account_action}")
     elif page == "Transfer money":
         render_transfer(user, accounts)
+        focus_first_field("transfer")
     elif page == "History":
         render_activity(user["phone"], accounts)
+        focus_first_field("history")

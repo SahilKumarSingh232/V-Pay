@@ -57,11 +57,6 @@ def set_account_action(action: str) -> None:
 
 def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> None:
     phone = user["phone"]
-    if st.session_state.pop("clear_add_money_fields", False):
-        account_id_to_clear = st.session_state.get("selected_account_id")
-        if account_id_to_clear:
-            st.session_state.pop(f"add_amount_{account_id_to_clear}", None)
-            st.session_state.pop(f"add_pin_{account_id_to_clear}", None)
     view = st.session_state.get("account_page_view", "menu")
     st.title("Account")
 
@@ -96,7 +91,7 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
         else:
             st.subheader("Create virtual account")
             st.caption("Enter your payment PIN to continue to the account form.")
-        with st.form(f"account_pin_form_{view}"):
+        with st.form(f"account_pin_form_{view}", clear_on_submit=True):
             pin = st.text_input("Payment PIN", type="password")
             submitted = st.form_submit_button("Continue", type="primary", width="stretch")
         if submitted:
@@ -114,9 +109,9 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
         st.button("Back", icon=":material/arrow_back:", on_click=back_to_account_menu)
         st.subheader("Create virtual account")
         st.caption(f"Money available for allocation: {available_label(phone)}")
-        with st.form("create_virtual_account_form"):
+        with st.form("create_virtual_account_form", clear_on_submit=True):
             name = st.text_input("Name of virtual account", placeholder="For example, Travel")
-            amount = st.number_input("Amount to allocate", min_value=0, step=500, value=0)
+            amount = st.number_input("Amount to allocate", min_value=0, step=500, value=None)
             description = st.text_input("Purpose", placeholder="Optional")
             emoji = st.selectbox("Icon", ["🎯", "🏠", "🎓", "💪", "🎁", "🐾", "🛍️", "✈️"])
             submitted = st.form_submit_button("Done", type="primary", width="stretch")
@@ -126,6 +121,8 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
                 st.toast("Enter a name for this virtual account.", icon="⚠️")
             elif any(item["name"].casefold() == name.strip().casefold() for item in accounts):
                 st.toast("An account with that name already exists.", icon="⚠️")
+            elif amount is None:
+                st.toast("Enter an amount to allocate.", icon="⚠️")
             elif amount > fresh_free:
                 st.toast("The amount is greater than the money available for allocation.", icon="⚠️")
             else:
@@ -256,19 +253,20 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
                             set_flash("Add money failed. No allocation was changed.", "error")
                         else:
                             set_flash(f"Added {Indian_money(amount)} to {account['name']} successfully.")
-                            st.session_state.clear_add_money_fields = True
                         st.rerun()
 
             elif action == "withdraw":
                 st.divider()
                 st.markdown("**Withdraw to the main account's available balance**")
-                with st.form(f"withdraw_form_{selected_id}"):
-                    amount = st.number_input("Amount", min_value=1, step=500, key=f"withdraw_amount_{selected_id}")
+                with st.form(f"withdraw_form_{selected_id}", clear_on_submit=True):
+                    amount = st.number_input("Amount", min_value=1, value=None, step=500, key=f"withdraw_amount_{selected_id}")
                     pin = st.text_input("Payment PIN", type="password", key=f"withdraw_pin_{selected_id}")
                     submitted = st.form_submit_button("Done", type="primary", width="stretch")
                 if submitted:
                     if pin_digest(pin) != user["pin_hash"]:
                         st.toast("The payment PIN is incorrect. No money was moved.", icon="⚠️")
+                    elif amount is None:
+                        st.toast("Enter an amount to withdraw.", icon="⚠️")
                     elif amount > account["balance"]:
                         st.toast("There is not enough money in this virtual account.", icon="⚠️")
                     else:
@@ -298,19 +296,21 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
                     st.info("Create another virtual account before moving an allocation.")
                 else:
                     st.markdown("**Move money to another virtual account**")
-                    with st.form(f"move_allocation_form_{selected_id}"):
+                    with st.form(f"move_allocation_form_{selected_id}", clear_on_submit=True):
                         target_id = st.selectbox(
                             "Destination account",
                             [item["account_id"] for item in destinations],
                             format_func=lambda value: next(item["name"] for item in destinations if item["account_id"] == value),
                         )
-                        amount = st.number_input("Amount", min_value=1, step=500, key=f"move_amount_{selected_id}")
+                        amount = st.number_input("Amount", min_value=1, value=None, step=500, key=f"move_amount_{selected_id}")
                         pin = st.text_input("Payment PIN", type="password", key=f"move_pin_{selected_id}")
                         submitted = st.form_submit_button("Done", type="primary", width="stretch")
                     if submitted:
                         target = get_account(phone, target_id)
                         if pin_digest(pin) != user["pin_hash"]:
                             st.toast("The payment PIN is incorrect. No money was moved.", icon="⚠️")
+                        elif amount is None:
+                            st.toast("Enter an amount to move.", icon="⚠️")
                         elif amount > account["balance"]:
                             st.toast("There is not enough money in this virtual account.", icon="⚠️")
                         elif target is None:
@@ -341,9 +341,9 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
 
             elif action == "manage":
                 st.divider()
-                with st.form(f"rename_account_form_{selected_id}"):
-                    new_name = st.text_input("Virtual account name", value=account["name"])
-                    new_description = st.text_input("Purpose", value=account["description"])
+                with st.form(f"rename_account_form_{selected_id}", clear_on_submit=True):
+                    new_name = st.text_input("Virtual account name", placeholder=account["name"])
+                    new_description = st.text_input("Purpose", placeholder=account["description"])
                     rename_submitted = st.form_submit_button("Save changes")
                 if rename_submitted:
                     if not new_name.strip():
@@ -355,7 +355,7 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
                             with connect() as db:
                                 result = db.execute(
                                     "UPDATE accounts SET name = ?, description = ? WHERE account_id = ? AND phone = ?",
-                                    (new_name.strip(), new_description.strip(), selected_id, phone),
+                                    (new_name.strip(), new_description.strip() or account["description"], selected_id, phone),
                                 )
                                 if result.rowcount != 1:
                                     raise sqlite3.IntegrityError("Virtual account was not found")
@@ -368,11 +368,13 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
                         else:
                             set_flash("Virtual account updated successfully.")
                         st.rerun()
-                confirm = st.checkbox(
-                    "I understand the allocation will return to money available in the main account.",
-                    key=f"confirm_delete_{selected_id}",
-                )
-                if st.button("Delete virtual account", disabled=not confirm, key=f"delete_{selected_id}"):
+                with st.form(f"delete_account_form_{selected_id}", clear_on_submit=True):
+                    confirm = st.checkbox(
+                        "I understand the allocation will return to money available in the main account.",
+                        key=f"confirm_delete_{selected_id}",
+                    )
+                    delete_submitted = st.form_submit_button("Delete virtual account", disabled=not confirm)
+                if delete_submitted:
                     try:
                         with connect() as db:
                             result = db.execute(

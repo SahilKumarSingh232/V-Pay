@@ -40,7 +40,7 @@ def render_login() -> None:
         if stage == "phone":
             st.subheader("Let’s get started")
             st.caption("Use your phone number to find or create your demo profile.")
-            with st.form("phone_sign_in_form"):
+            with st.form("phone_sign_in_form", clear_on_submit=True):
                 phone = st.text_input("Mobile number", placeholder="10-digit phone number", max_chars=10)
                 submitted = st.form_submit_button("Continue", type="primary", width="stretch")
             if submitted:
@@ -55,7 +55,7 @@ def render_login() -> None:
         elif stage == "otp":
             st.subheader("Verify your number")
             st.caption(f"Enter the one-time code for +91 {st.session_state.pending_phone}.")
-            with st.form("phone_otp_form"):
+            with st.form("phone_otp_form", clear_on_submit=True):
                 st.info(f"Demo mode: use **{OTP_DEMO}**. No SMS is sent.")
                 otp = st.text_input("One-time code", placeholder="6-digit code")
                 submitted = st.form_submit_button("Verify", type="primary", width="stretch")
@@ -76,7 +76,7 @@ def render_login() -> None:
         elif stage == "register":
             st.subheader("Make it yours")
             st.caption("Create a demo profile and link a sample bank account.")
-            with st.form("create_profile_form"):
+            with st.form("create_profile_form", clear_on_submit=True):
                 name = st.text_input("Full name", placeholder="Your name")
                 bank = st.selectbox("Bank", BANKS)
                 last4 = st.text_input("Last 4 digits of account", placeholder="2841")
@@ -98,7 +98,7 @@ def render_login() -> None:
         elif stage == "pin":
             st.subheader("Welcome back")
             st.caption("Enter your demo payment PIN to continue.")
-            with st.form("demo_pin_sign_in_form"):
+            with st.form("demo_pin_sign_in_form", clear_on_submit=True):
                 pin = st.text_input("Demo payment PIN", type="password")
                 submitted = st.form_submit_button("Sign in", type="primary", width="stretch")
             if submitted:

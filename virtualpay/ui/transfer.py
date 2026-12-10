@@ -18,6 +18,8 @@ from ..formatting import Indian_money, pin_digest
 from ..state import set_flash
 
 def render_transfer(user: dict[str, Any], accounts: list[dict[str, Any]]) -> None:
+    if st.session_state.pop("clear_transfer_scan", False):
+        st.session_state.pop("transfer_qr", None)
     st.markdown('<div class="vp-transfer-banner"><div class="vp-kicker" style="color:#c2e2ce">A LITTLE GOES A LONG WAY</div><h2>Send money, simply.</h2><p>Choose someone, pick an amount, and confirm with your demo PIN.</p></div>', unsafe_allow_html=True)
     st.info("Demo only: no bank or UPI payment is sent.", icon=":material/info:")
     phone = user["phone"]
@@ -50,7 +52,7 @@ def render_transfer(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
             except ImportError:
                 st.warning("QR decoding is unavailable. Enter the recipient ID manually.")
 
-    with st.form("transfer_form", border=True):
+    with st.form("transfer_form", clear_on_submit=True, border=True):
         recipient_col, payment_col = st.columns([1, 1], gap="large")
         with recipient_col:
             st.subheader("Recipient")
@@ -81,7 +83,7 @@ def render_transfer(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
 
         with payment_col:
             st.subheader("Payment")
-            amount = st.number_input("Amount", min_value=1, step=100)
+            amount = st.number_input("Amount", min_value=1, value=None, step=100)
             choices = ["main"] + [account["account_id"] for account in accounts]
 
             def label_source(source: str) -> str:
@@ -102,6 +104,8 @@ def render_transfer(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
         display_name = recipient_name.strip() or (recipient_user["name"] if recipient_user else recipient)
         if not recipient:
             st.toast("Enter a phone number or VirtualPay ID.", icon="⚠️")
+        elif amount is None:
+            st.toast("Enter an amount to send.", icon="⚠️")
         elif pin_digest(pin) != user["pin_hash"]:
             st.toast("The payment PIN is incorrect. No transfer was made.", icon="⚠️")
         elif recipient_user is None:
@@ -215,6 +219,7 @@ def render_transfer(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
                     set_flash("Transfer failed. No account balance was changed.", "error")
                 else:
                     st.session_state.transfer_scan_recipient = ""
+                    st.session_state.clear_transfer_scan = True
                     message = f"Transfer successful: {Indian_money(amount)} sent to {display_name} and credited to their main account."
                     if allocation_deductions:
                         deductions = " → ".join(
