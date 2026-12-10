@@ -85,7 +85,7 @@ st.markdown(
     .vp-empty-mark { display:grid;place-items:center;width:56px;height:56px;border-radius:18px;margin:0 auto 12px;background:#e4f1e8;color:#155b43;font-size:1.4rem;font-weight:800; }
     @keyframes vp-rise { from { opacity:0;transform:translateY(8px); } to { opacity:1;transform:translateY(0); } }
     @keyframes vp-fill { from { width:0; } }
-    @media (max-width:1100px) { div[data-testid="stHorizontalBlock"]:has(.vp-hero) { flex-direction:column; } }
+    @media (max-width:1100px) { div[data-testid="stHorizontalBlock"]:has(.vp-hero) { flex-direction:column; } div[data-testid="stHorizontalBlock"]:has(.vp-hero) > div[data-testid="column"] { width:100% !important; min-width:100% !important; flex:1 1 100% !important; } }
     @media (max-width:850px) { .block-container { padding:1.5rem 1.4rem 3rem; } }
     @media (max-width:700px) { .block-container { padding:1.1rem 1rem 2rem; } h1 { font-size:1.8rem !important; } .vp-hero { min-height:210px;padding:23px; } .vp-welcome { align-items:flex-start;flex-direction:column;gap:4px; } }
     @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important;transition:none !important;animation:none !important; } }
