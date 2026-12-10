@@ -74,11 +74,14 @@ st.markdown(
     .vp-activity-title { font-weight:750;color:#1d332a;font-size:.9rem; }
     .vp-activity-detail { color:#718179;font-size:.77rem;margin-top:2px; }
     .vp-activity-amount { font-family:'Manrope',sans-serif;font-weight:800;color:#214b37;white-space:nowrap; }
-    .vp-option-card { min-height:175px;padding:21px;border:1px solid #dce7df;border-radius:21px;background:linear-gradient(145deg,#fff,#f5faf6);box-shadow:0 10px 26px rgba(28,60,45,.05);transition:transform .2s ease,box-shadow .2s ease; }
-    .vp-option-card:hover { transform:translateY(-3px);box-shadow:0 16px 34px rgba(28,60,45,.1); }
-    .vp-option-icon { display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:#e8f2ec;color:#155b43;font-size:1.25rem;margin-bottom:14px; }
-    .vp-option-title { font-family:'Manrope',sans-serif;font-weight:800;font-size:1.06rem;color:#19342a; }
-    .vp-option-copy { font-size:.84rem;color:#6a7c73;margin-top:5px;line-height:1.5; }
+    .st-key-account_card_main button, .st-key-account_card_virtual button, .st-key-account_card_create button { min-height:232px;height:100%;padding:22px 24px;border-radius:22px;text-align:left;align-items:flex-start;justify-content:flex-start;white-space:normal;box-shadow:0 10px 26px rgba(28,60,45,.05);transition:transform .2s ease,box-shadow .2s ease; }
+    .st-key-account_card_main button:hover, .st-key-account_card_virtual button:hover, .st-key-account_card_create button:hover { transform:translateY(-3px);box-shadow:0 16px 34px rgba(28,60,45,.12); }
+    .st-key-account_card_main button [data-testid="stMarkdownContainer"], .st-key-account_card_virtual button [data-testid="stMarkdownContainer"], .st-key-account_card_create button [data-testid="stMarkdownContainer"] { width:100%; }
+    .st-key-account_card_main button p, .st-key-account_card_virtual button p, .st-key-account_card_create button p { margin:0; }
+    .st-key-account_card_main button p:first-child, .st-key-account_card_virtual button p:first-child, .st-key-account_card_create button p:first-child { display:inline-flex;background:#e8f2ec;color:#155b43;border-radius:15px;padding:9px 13px;margin-bottom:17px;font-size:1.15rem; }
+    .st-key-account_card_main button p:nth-child(2), .st-key-account_card_virtual button p:nth-child(2), .st-key-account_card_create button p:nth-child(2) { color:#19342a;font-family:'Manrope',sans-serif;font-size:1.12rem;font-weight:800;margin-bottom:7px; }
+    .st-key-account_card_main button p:nth-child(3), .st-key-account_card_virtual button p:nth-child(3), .st-key-account_card_create button p:nth-child(3) { color:#6a7c73;font-size:.88rem;line-height:1.55; }
+    .st-key-account_card_main button p:nth-child(4), .st-key-account_card_virtual button p:nth-child(4), .st-key-account_card_create button p:nth-child(4) { margin-top:10px;text-align:right;font-size:1.2rem; }
     .vp-transfer-banner { padding:25px 28px;border-radius:24px;background:linear-gradient(112deg,#123f32,#1b6e4d 72%,#288260);color:white;box-shadow:0 18px 36px rgba(20,75,54,.16);margin:.4rem 0 1rem; }
     .vp-transfer-banner h2 { color:white !important;margin:0;font-family:'Manrope',sans-serif;letter-spacing:-.04em; }
     .vp-transfer-banner p { color:rgba(255,255,255,.83);margin:.35rem 0 0; }
