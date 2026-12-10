@@ -74,14 +74,14 @@ st.markdown(
     .vp-activity-title { font-weight:750;color:#1d332a;font-size:.9rem; }
     .vp-activity-detail { color:#718179;font-size:.77rem;margin-top:2px; }
     .vp-activity-amount { font-family:'Manrope',sans-serif;font-weight:800;color:#214b37;white-space:nowrap; }
-    .vp-option-card { min-height:175px;padding:21px;border:1px solid #dce7df;border-radius:21px;background:linear-gradient(145deg,#fff,#f5faf6);box-shadow:0 10px 26px rgba(28,60,45,.05);transition:transform .2s ease,box-shadow .2s ease; }
-    .vp-option-card:hover { transform:translateY(-3px);box-shadow:0 16px 34px rgba(28,60,45,.1); }
-    .st-key-account-option-main, .st-key-account-option-virtual, .st-key-account-option-create { position:relative; }
-    .st-key-account-option-main [data-testid="stElementContainer"]:has([data-testid="stButton"]), .st-key-account-option-virtual [data-testid="stElementContainer"]:has([data-testid="stButton"]), .st-key-account-option-create [data-testid="stElementContainer"]:has([data-testid="stButton"]) { position:absolute;inset:0;z-index:3; }
-    .st-key-account-option-main .stButton > button, .st-key-account-option-virtual .stButton > button, .st-key-account-option-create .stButton > button { position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;background:transparent!important;border:0!important;color:transparent!important;box-shadow:none!important;transform:none!important; }
-    .st-key-account-option-main .stButton > button:focus-visible, .st-key-account-option-virtual .stButton > button:focus-visible, .st-key-account-option-create .stButton > button:focus-visible { outline:3px solid #7ab796!important;outline-offset:3px; }
-    .st-key-account-option-main:has(.stButton button:hover) .vp-option-card, .st-key-account-option-virtual:has(.stButton button:hover) .vp-option-card, .st-key-account-option-create:has(.stButton button:hover) .vp-option-card { transform:translateY(-3px);box-shadow:0 16px 34px rgba(28,60,45,.1); }
-    .vp-option-icon { display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:#e8f2ec;color:#155b43;font-size:1.25rem;margin-bottom:14px; }
+    .st-key-account_card_main button, .st-key-account_card_virtual button, .st-key-account_card_create button { min-height:225px;height:225px;padding:22px 24px;border-radius:22px;text-align:left;align-items:flex-start;justify-content:flex-start;white-space:normal;box-shadow:0 10px 26px rgba(28,60,45,.05);transition:transform .2s ease,box-shadow .2s ease; }
+    .st-key-account_card_main button:hover, .st-key-account_card_virtual button:hover, .st-key-account_card_create button:hover { transform:translateY(-3px);box-shadow:0 16px 34px rgba(28,60,45,.12); }
+    .st-key-account_card_main button [data-testid="stMarkdownContainer"], .st-key-account_card_virtual button [data-testid="stMarkdownContainer"], .st-key-account_card_create button [data-testid="stMarkdownContainer"] { width:100%;text-align:left; }
+    .st-key-account_card_main button p, .st-key-account_card_virtual button p, .st-key-account_card_create button p { margin:0; }
+    .st-key-account_card_main button p:first-child, .st-key-account_card_virtual button p:first-child, .st-key-account_card_create button p:first-child { display:table;background:#e8f2ec;color:#155b43;border-radius:15px;padding:9px 13px;margin-bottom:16px;font-size:1.15rem; }
+    .st-key-account_card_main button p:nth-child(2), .st-key-account_card_virtual button p:nth-child(2), .st-key-account_card_create button p:nth-child(2) { color:#19342a;font-family:'Manrope',sans-serif;font-size:1.12rem;font-weight:800;margin-bottom:7px; }
+    .st-key-account_card_main button p:nth-child(3), .st-key-account_card_virtual button p:nth-child(3), .st-key-account_card_create button p:nth-child(3) { color:#6a7c73;font-size:.88rem;line-height:1.55; }
+    .st-key-account_card_create button p:nth-child(2), .st-key-account_card_create button p:nth-child(3) { color:white; }
     .vp-option-title { font-family:'Manrope',sans-serif;font-weight:800;font-size:1.06rem;color:#19342a; }
     .vp-option-copy { font-size:.84rem;color:#6a7c73;margin-top:5px;line-height:1.5; }
     .vp-transfer-banner { padding:25px 28px;border-radius:24px;background:linear-gradient(112deg,#123f32,#1b6e4d 72%,#288260);color:white;box-shadow:0 18px 36px rgba(20,75,54,.16);margin:.4rem 0 1rem; }

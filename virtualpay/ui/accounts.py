@@ -70,21 +70,19 @@ def render_accounts(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
         st.markdown('<div class="vp-section-head"><div><div class="vp-section-label">ACCOUNT CENTER</div><h3 style="margin:0">Where would you like to go?</h3></div></div>', unsafe_allow_html=True)
         options = st.columns(3, gap="medium")
         cards = [
-            ("01", "Main account", "Check your linked demo account and available balance."),
-            ("02", "Virtual accounts", "Open a budget, move money, or track a goal."),
-            ("03", "Create a new goal", "Make a fresh budget for something that matters."),
+            ("01", "Main account", "Check your linked demo account and available balance.", open_main_account, "account_card_main", "secondary"),
+            ("02", "Virtual accounts", "Open a budget, move money, or track a goal.", open_virtual_accounts, "account_card_virtual", "secondary"),
+            ("03", "Create a new goal", "Make a fresh budget for something that matters.", open_new_account, "account_card_create", "primary"),
         ]
-        for column, (number, title, description) in zip(options, cards):
+        for column, (number, title, description, callback, key, button_type) in zip(options, cards):
             with column:
-                if number == "01":
-                    card_key, label, callback = "account-option-main", "Open main account", open_main_account
-                elif number == "02":
-                    card_key, label, callback = "account-option-virtual", "Browse budgets", open_virtual_accounts
-                else:
-                    card_key, label, callback = "account-option-create", "Create virtual account", open_new_account
-                with st.container(key=card_key):
-                    st.markdown(f'<div class="vp-option-card"><div class="vp-option-icon">{number}</div><div class="vp-option-title">{title}</div><div class="vp-option-copy">{description}</div></div>', unsafe_allow_html=True)
-                    st.button(label, key=f"{card_key}-action", on_click=callback, width="stretch")
+                st.button(
+                    f"**{number}**\n\n**{title}**\n\n{description}",
+                    key=key,
+                    type=button_type,
+                    width="stretch",
+                    on_click=callback,
+                )
         st.caption("Every virtual account is an in-app allocation. Your actual bank account stays unchanged until you make a demo payment.")
         return
 
