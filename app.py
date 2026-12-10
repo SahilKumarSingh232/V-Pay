@@ -68,14 +68,16 @@ st.markdown(
     .vp-goal-progress { height:7px;background:#e8eee9;border-radius:99px;margin-top:16px;overflow:hidden; }
     .vp-goal-progress span { display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--goal-color,#1d7752),#75ba87);animation:vp-fill .8s ease both; }
     .vp-goal-meta { display:flex;justify-content:space-between;font-size:.72rem;color:#71837b;margin-top:7px; }
-    [class*="st-key-overview_goal_"] button { min-height:175px;height:175px;padding:20px 21px;border-radius:21px;text-align:left;align-items:flex-start;justify-content:flex-start;white-space:normal;background:linear-gradient(145deg,#fff,#f7faf7);box-shadow:0 10px 28px rgba(28,60,45,.05);transition:transform .2s ease,box-shadow .2s ease; }
-    [class*="st-key-overview_goal_"] button:hover { transform:translateY(-3px);box-shadow:0 16px 34px rgba(28,60,45,.10); }
-    [class*="st-key-overview_goal_"] button [data-testid="stMarkdownContainer"] { width:100%;text-align:left; }
-    [class*="st-key-overview_goal_"] button p { margin:0; }
-    [class*="st-key-overview_goal_"] button p:first-child { display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border-radius:14px;background:#e8f4ec;font-size:1.25rem;margin-bottom:12px; }
-    [class*="st-key-overview_goal_"] button p:nth-child(2) { color:#19342a;font-family:'Manrope',sans-serif;font-size:1.05rem;font-weight:800;margin-bottom:2px; }
-    [class*="st-key-overview_goal_"] button p:nth-child(3) { color:#698078;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
-    [class*="st-key-overview_goal_"] button p:nth-child(4) { position:absolute;top:20px;right:20px;color:#71837b;font-size:.72rem;font-weight:700; }
+    [class*="st-key-overview_goal_"] button { position:relative;isolation:isolate;overflow:hidden;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;min-height:175px;height:175px;padding:20px 21px;border-radius:21px;text-align:left!important;white-space:normal;background:linear-gradient(145deg,#fff,#f7faf7)!important;border:1px solid rgba(205,220,210,.9)!important;box-shadow:0 10px 28px rgba(28,60,45,.06);transition:transform .2s ease,box-shadow .2s ease; }
+    [class*="st-key-overview_goal_"] button:before { content:'';position:absolute;z-index:-1;width:120px;height:120px;right:-55px;top:-58px;border-radius:50%;background:linear-gradient(145deg,#e5f3e9,#d7ecde);opacity:.9; }
+    [class*="st-key-overview_goal_"] button:hover { transform:translateY(-3px);box-shadow:0 16px 34px rgba(28,60,45,.12);border-color:#afd0b9!important; }
+    [class*="st-key-overview_goal_"] button:focus-visible { outline:3px solid #7ab796!important;outline-offset:3px; }
+    [class*="st-key-overview_goal_"] button [data-testid="stMarkdownContainer"] { display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;width:100%;text-align:left!important; }
+    [class*="st-key-overview_goal_"] button p { display:block!important;position:static!important;width:auto!important;margin:0!important;text-align:left!important; }
+    [class*="st-key-overview_goal_"] button p:first-child { display:grid!important;place-items:center;width:42px!important;height:42px;padding:0;border-radius:14px;background:#e8f4ec;font-size:1.25rem;margin-bottom:12px!important; }
+    [class*="st-key-overview_goal_"] button p:nth-child(2) { color:#19342a;font-family:'Manrope',sans-serif;font-size:1.08rem;font-weight:800;margin-bottom:3px!important; }
+    [class*="st-key-overview_goal_"] button p:nth-child(3) { color:#698078;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+    [class*="st-key-overview_goal_"] button p:nth-child(4) { position:absolute!important;top:23px!important;right:21px!important;color:#62806e;font-size:.7rem;font-weight:800;letter-spacing:.1em; }
     .vp-activity-row { display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid #edf1ed; }
     .vp-activity-row:last-child { border-bottom:0; }
     .vp-activity-mark { width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:#eef5ef;color:#246549;font-size:1.05rem; }
