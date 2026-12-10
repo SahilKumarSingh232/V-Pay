@@ -46,11 +46,7 @@ def render_overview(user: dict[str, Any], accounts: list[dict[str, Any]]) -> Non
             f'<div class="vp-hero-foot"><span class="vp-live-dot"></span> {len(accounts)} active virtual account{"s" if len(accounts) != 1 else ""}</div></section>',
             unsafe_allow_html=True,
         )
-        metrics = st.columns(2, gap="medium")
-        metrics[0].metric("Virtual accounts", len(accounts), delta="Your active budgets")
-        with metrics[1]:
-            st.markdown('<div class="vp-option-card" style="min-height:unset;padding:13px 16px"><div class="vp-option-title" style="font-size:.96rem">Check an account balance</div><div class="vp-option-copy">Balances are in your Accounts section.</div></div>', unsafe_allow_html=True)
-            st.button("View accounts", icon=":material/arrow_forward:", on_click=set_page, args=("My accounts",), width="stretch")
+        st.metric("Virtual accounts", len(accounts), delta="Your active budgets")
     with qr_col, st.container(border=True):
         st.markdown('<div class="vp-kicker">YOUR PAYMENT ID</div>', unsafe_allow_html=True)
         qr_data = base64.b64encode(make_qr("virtualpay://receive/" + user["virtual_id"])).decode("ascii")
